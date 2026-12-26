@@ -1,0 +1,24 @@
+{
+ "menu": "fa18c_cm",
+ "lists": [
+  {
+   "title": "Warhead",
+   "options": [
+    {
+     "icon": "cruise",
+     "name": "AGM-84E SLAM HE",
+     "text": "4x, one big blast, for buildings and groups"
+    },
+    {
+     "icon": "rockets",
+     "name": "AGM-84E SLAM Cluster",
+     "text": "4x, bomblets over a wide area, for vehicles"
+    }
+   ]
+  }
+ ],
+ "units": {
+  "DKWS_FA18C_SLAM": 0,
+  "DKWS_FA18C_SLAM_CL": 1
+ }
+}

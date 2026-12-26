@@ -1,0 +1,17 @@
+{
+ "mig29k_cm": {
+  "menu": 202,
+  "panel": 10,
+  "looks": "[[\"Warhead\", [[\"cruise\", \"Kh-59 HE\", \"4x, one big blast, for buildings and groups\", \"+0\"], [\"rockets\", \"Kh-59 Cluster\", \"4x, bomblets over a wide area, for vehicles\", \"+0\"]]]]"
+ },
+ "fa18c_cm": {
+  "menu": 204,
+  "panel": 12,
+  "looks": "[[\"Warhead\", [[\"cruise\", \"AGM-84E SLAM HE\", \"4x, one big blast, for buildings and groups\", \"+0\"], [\"rockets\", \"AGM-84E SLAM Cluster\", \"4x, bomblets over a wide area, for vehicles\", \"+0\"]]]]"
+ },
+ "a6e_cm": {
+  "menu": 212,
+  "panel": 12,
+  "looks": "[[\"Warhead\", [[\"cruise\", \"AGM-84E SLAM HE\", \"4x, one big blast, for buildings and groups\", \"+0\"], [\"rockets\", \"AGM-84E SLAM Cluster\", \"4x, bomblets over a wide area, for vehicles\", \"+0\"]]]]"
+ }
+}

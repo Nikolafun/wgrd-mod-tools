@@ -1,0 +1,26 @@
+{
+ "menu": "fa18c",
+ "lists": [
+  {
+   "title": "Weapons",
+   "options": [
+    {
+     "icon": "missiles",
+     "name": "AGM-65F Maverick",
+     "text": "2x missiles against vehicles",
+     "price": "+0"
+    },
+    {
+     "icon": "cruise",
+     "name": "AGM-84E SLAM",
+     "text": "2x cruise missiles with a planned route",
+     "price": "+20"
+    }
+   ]
+  }
+ ],
+ "units": {
+  "FA18C_Hornet": 0,
+  "DKWS_FA18C_SLAM": 1
+ }
+}

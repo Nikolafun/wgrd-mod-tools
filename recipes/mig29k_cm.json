@@ -1,0 +1,24 @@
+{
+ "menu": "mig29k_cm",
+ "lists": [
+  {
+   "title": "Warhead",
+   "options": [
+    {
+     "icon": "cruise",
+     "name": "Kh-59 HE",
+     "text": "4x, one big blast, for buildings and groups"
+    },
+    {
+     "icon": "rockets",
+     "name": "Kh-59 Cluster",
+     "text": "4x, bomblets over a wide area, for vehicles"
+    }
+   ]
+  }
+ ],
+ "units": {
+  "DKWS_Mig29K_Kh35": 0,
+  "DKWS_Mig29K_Kh35_CL": 1
+ }
+}

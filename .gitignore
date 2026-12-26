@@ -1,0 +1,6 @@
+config.json
+menus.json
+*_preview.png
+ship_blast.txt
+__pycache__/
+*.pyc
