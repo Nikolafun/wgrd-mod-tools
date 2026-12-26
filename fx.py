@@ -46,6 +46,23 @@ class Stock:
         t=open(p).read().replace('\r\n','\n')
         for a,b in changes: assert t.count(a)==1,a; t=t.replace(a,b)
         s.name=name; s.t=re.sub(r"_ShortDatabaseName = 'FX_\w+'","_ShortDatabaseName = '%s'"%name,re.sub(r'@statement "\w+"','@statement "%s"'%name,t,count=1),count=1).rstrip('\n')+'\n'
+    def without(s,action):
+        """Takes one part (a TActionCall) out, found by the name of the game's own action. Values that other parts share with it move to their first use there."""
+        import re
+        L=s.t.split('\n'); ind=lambda l:len(l)-len(l.lstrip()); k=[i for i,l in enumerate(L) if l.strip()=='Action = $/VFX_Bank/'+action]; assert len(k)==1,action
+        a=k[0]
+        while not ('TActionCall (' in L[a] and ind(L[a])==ind(L[k[0]])-4): a-=1
+        b=k[0]
+        while ind(L[b])>ind(L[a]): b+=1
+        cut,rest=L[a:b+1],'\n'.join(L[:a]+L[b+1:])
+        for n in sorted(set(re.findall(r'@object_(\d+)','\n'.join(cut))),key=int):
+            m=re.search(r'&object_%s\b'%n,rest)
+            if not m: continue
+            i=next(i for i,l in enumerate(cut) if re.search(r'@object_%s\b'%n,l)); j=i
+            while j==i or ind(cut[j])>ind(cut[i]): j+=1
+            d=[cut[i][cut[i].index('@object_'+n):]]+cut[i+1:j]+[cut[j].rstrip().rstrip(',')]; assert '(' in d[0] and d[-1].strip()==')' and not re.search(r'@object_\d+','\n'.join(d[1:])),n
+            at=rest.rfind('\n',0,m.start())+1; to=ind(rest[at:].split('\n')[0]); d=[d[0]]+[' '*(ind(l)-ind(cut[i])+to)+l.lstrip() for l in d[1:]]; rest=rest[:m.start()]+'\n'.join(d)+rest[m.end():]
+        s.t=rest; return s
     def text(s): return s.t
 def put(card,effect,drop=()):
     """Puts an effect into the FX card, in place of an older one with the same name."""

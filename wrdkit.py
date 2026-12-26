@@ -52,7 +52,7 @@ def constant(name,cls,fields,number=None):
     L=[]
     for k,(i,v) in fields.items():
         if isinstance(v,bool): t='0 = "%02x"'%v
-        elif isinstance(v,int): t='3 = "%s"'%v.to_bytes(4,'little').hex()
+        elif isinstance(v,int): t='3 = "%s"'%(v&0xffffffff).to_bytes(4,'little').hex()
         else: t='9 = "aaaaaaaa%s"'%number.to_bytes(4,'little').hex()
         L.append('            %s : %s from %s id %d%s'%(k,t,cls,i,'' if not isinstance(v,str) else ' imports ( "%s" )'%v))
     write(p,'@card unit v2\n@replace "new:%s"\n@source %s\n\n@op ndf_object "%s" seq 1 (\n    label "%s"\n    export "%s"\n    objects (\n        object %d is %s toplevel (\n%s\n        )\n    )\n)\n'%(name,PACK%'gdconstanteoriginal',name,name,name,number,cls,'\n'.join(L)))

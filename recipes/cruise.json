@@ -5,8 +5,8 @@
    "name": "AGM-84E SLAM",
    "mesh": "GameData:/Assets/3D/Units/Ammo/Missiles/AGM_84_Harpoon.Ase2NdfBin",
    "picture": "AGM84_Harpoon",
-   "speed": 78000,
-   "range": 1300000,
+   "speed": 40000,
+   "range": 2600000,
    "damage": 14,
    "radius": 9100,
    "supply": 2800,
@@ -23,8 +23,8 @@
    "name": "Kh-59",
    "mesh": "GameData:/Assets/3D/Units/Ammo/Missiles/Kh_29L.Ase2NdfBin",
    "picture": "Kh29T",
-   "speed": 78000,
-   "range": 1300000,
+   "speed": 40000,
+   "range": 2600000,
    "damage": 14,
    "radius": 9100,
    "supply": 2800,
@@ -43,42 +43,48 @@
    "name": "MiG-29K (CM)",
    "missile": "KH35",
    "replaces": "Ammo_Kh31A",
-   "tab": "air"
+   "tab": "air",
+   "points": -1
   },
   {
    "unit": "DKWS_Mig29K_Kh35_CL",
    "name": "MiG-29K (CM)",
    "missile": "KH35_CL",
    "replaces": "DKWS_Ammo_KH35",
-   "tab": "air"
+   "tab": "air",
+   "points": -1
   },
   {
    "unit": "DKWS_FA18C_SLAM",
    "name": "F/A-18C (CM)",
    "missile": "SLAM",
    "replaces": "Ammo_AGM65F_Maverick",
-   "tab": "air"
+   "tab": "air",
+   "points": 3
   },
   {
    "unit": "DKWS_FA18C_SLAM_CL",
    "name": "F/A-18C (CM)",
    "missile": "SLAM_CL",
    "replaces": "DKWS_Ammo_SLAM",
-   "tab": "air"
+   "tab": "air",
+   "points": 3
   },
   {
    "unit": "DKWS_A6E_SLAM",
    "name": "A-6E SWIP (CM)",
    "missile": "SLAM",
    "replaces": "Ammo_AGM84_Harpoon",
-   "tab": "air"
+   "tab": "air",
+   "points": 103
   },
   {
    "unit": "DKWS_A6E_SLAM_CL",
    "name": "A-6E SWIP (CM)",
    "missile": "SLAM_CL",
    "replaces": "DKWS_Ammo_SLAM",
-   "tab": "air"
+   "tab": "air",
+   "points": 103
   }
  ]
 }
