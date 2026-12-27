@@ -107,7 +107,7 @@ def panel(name,slot,pre,D,first,text):
         i=first+1+4*k; ob(i,PI,[('TextureDrawer','aaaaaaaa1b000000',' imports ( "$/UserInterface/UITextureDrawer_ColorMultiply" )'),('Texture',ref(i+1,'TUIResourceTexture'),''),('ComponentFrame',ref(i+2,FR),''),('TextureFrame',ref(i+3,FR),''),('ClipTextureToComponent','01','')])
         ob(i+1,'TUIResourceTexture',[('UsefulnessMask','00400100',''),('FileName',struct.pack('<I',text+k).hex(),' strings ( "GameData:/Assets/2D/Interface/SDK/F16Editor/%s.png" )'%n)])
         ob(i+2,FR,[('MagnifiableWidthHeight',f(w,h),'')]+([('MagnifiableOffset',f(x,y),'')] if x or y else [])); ob(i+3,FR,[('MagnifiableWidthHeight',f(w,h),'')])
-    ob(end,FR,[('MagnifiableWidthHeight',f(W0,H0),''),('MagnifiableOffset',f(356+slot%32/16,513.5 if slot>31 else 455.5),''),('AlignementToFather',f(.5,0),''),('AlignementToAnchor',f(.5,0),'')])
+    ob(end,FR,[('MagnifiableWidthHeight',f(W0,H0),''),('MagnifiableOffset',f(356+slot%32/16+(1/32 if slot>63 else 0),513.5 if 31<slot<64 else 455.5),''),('AlignementToFather',f(.5,0),''),('AlignementToAnchor',f(.5,0),'')])
     return '@card unit v2\n@replace "new:%s"\n@source "Data~WarGame~PC~131544~NDF_Win" "pc/ndf/patchable/ui/components.ndfbin"\n\n@op ndf_object "%s" seq 1 (\n    label "%s"\n    export "%s"\n    objects (\n%s    )\n)\n'%(name,name,name,name,''.join(L)),end
 # ---- the command ----
 def build(k,recipe,here): # k: the wrdkit module
@@ -118,7 +118,7 @@ def build(k,recipe,here): # k: the wrdkit module
     for u,v in U.items(): assert all(x<(D[i] if i<len(D) else 1) for i,x in enumerate(v)),(u,v)
     for u,e in r.get('edit',{}).items(): tweak(k,u,e)
     def price(u):
-        p=next((p for p in('source/units/%s.unit.wsd'%u,'source/units/%s%s.unit.wsd'%(k.OFFSET,u)) if os.path.exists(p)),None); return int(re.search(r'ProductionPrice(?: : \w+)? = \[ (\d+)',k.read(p))[1]) if p else None
+        p=next((p for p in('source/units/%s.unit.wsd'%u,'source/units/DKWS_%s.unit.wsd'%u) if os.path.exists(p)),None); return int(re.search(r'ProductionPrice(?: : \w+)? = \[ (\d+)',k.read(p))[1]) if p else None
     base=next(u for u,v in U.items() if v==[0,0,0]); M=[]
     for l,x in enumerate(lists):
         O=[]
@@ -131,12 +131,12 @@ def build(k,recipe,here): # k: the wrdkit module
     for u in U:
         if not os.path.exists('source/units/%s.unit.wsd'%u): print('  note: %s is not in the source, taken as a unit of the game itself (the toolkit check tells if it does not exist)'%u)
     UI=glob.glob('source/ndf/interface_*')[0]; h=lambda s:hashlib.sha256(s.encode()).hexdigest(); T='export:ShowRoomResourceWargame2#MainContainerResource#ForegroundComponents'; att=UI+'/%s.ndf.wsd'%h(T); A=k.read(att); have=re.findall(r'"export:SkinMenuPanel_(\d+)"',A); mem=os.path.join(here,'menus.json'); K=json.load(open(mem)) if os.path.exists(mem) else {}
-    looks=json.dumps(M); old=K.get(name); old=old if old and (old['panel']>31)==LOW else None; twin=next((q for q,v in K.items() if v['looks']==looks and q!=name and (v['panel']>31)==LOW),None); used=set(); C=[]
+    looks=json.dumps(M); old=K.get(name); old=old if old and old['panel']<96 and (31<old['panel']<64)==LOW else None; twin=next((q for q,v in K.items() if v['looks']==looks and q!=name and (31<v['panel']<64)==LOW),None); used=set(); C=[]
     for f in glob.glob(k.CONST+'/*.wsd'):
         t=k.read(f)
         if 'TArmoryLoadoutDescriptor' in t: g=lambda q:int.from_bytes(bytes.fromhex(re.search(q+r' : 3 = "(\w+)"',t)[1]),'little'); C.append((re.search(r'Descriptor_Unit_(\w+)',t)[1],g('Menu'),f))
-    used={m for _,m,_ in C}; slot=K[twin]['panel'] if twin else old['panel'] if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else next((s for s in (range(32,56) if LOW else range(32)) if str(s) not in have or (s>9 and not any(v['panel']==s for q,v in K.items() if q!=name))),None); assert slot is not None,'all looks are in use: give two menus the same texts, or take one out'
-    num=old['menu'] if old and old['panel']==slot else next(m for m in ([144+slot] if slot>15 else range(slot if slot<8 else 192+slot,160 if slot<8 else 256,8)) if m not in used)
+    used={m for _,m,_ in C}; busy={m-160 if m>223 else m-144 if 160<=m<200 else m%8 if m<160 else m%8+8 for m in used}; slot=K[twin]['panel'] if twin else old['panel'] if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else next((s for s in (range(32,56) if LOW else [*range(32),*range(64,96)]) if s not in busy and not any(v['panel']==s for q,v in K.items() if q!=name)),None); assert slot is not None,'all looks are in use: give two menus the same texts, or take one out'
+    num=old['menu'] if old and old['panel']==slot else next(m for m in ([160+slot] if slot>63 else [144+slot] if slot>15 else range(slot if slot<8 else 192+slot,160 if slot<8 else 256,8)) if m not in used)
     for u,m,f in C:
         if u in U and m!=num and not (old and m==old['menu']) and not (K.get(name) and m==K[name]['menu']): raise SystemExit('%s is already in menu %d'%(u,m))
     if not twin:
