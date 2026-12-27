@@ -76,7 +76,7 @@
    "missile": "SLAM",
    "replaces": "Ammo_AGM84_Harpoon",
    "tab": "air",
-   "points": 103
+   "points": 3
   },
   {
    "unit": "DKWS_A6E_SLAM_CL",
@@ -84,7 +84,7 @@
    "missile": "SLAM_CL",
    "replaces": "DKWS_Ammo_SLAM",
    "tab": "air",
-   "points": 103
+   "points": 3
   }
  ]
 }

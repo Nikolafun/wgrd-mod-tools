@@ -18,6 +18,10 @@ Eugen Systems or with the author of the toolkit.
 Python 3.10 or newer, `pip install -r requirements.txt`, then copy `config.example.json` to `config.json` and fill in the source
 folder of your mod and the game folder. Close the mod's cards in the toolkit before a command and validate afterwards.
 
+## Menus
+A recipe with `"transport": true` puts its menu lower in the unit window, for units that are chosen as a transport in the deck.
+There are 22 different looks for normal menus and 24 for transports. Two menus with the same texts share one look.
+
 ## Needs
 - `cruise`, `ballistic` and `loadout` write NDF objects that only do something with the DLL of the repository `wgrd-provider`.
 - `cruise` uses three cards of the mod as patterns: `<prefix>Descriptor_Missile_ATACMS_Steerable`, `<prefix>ATACMS_Flight` and the

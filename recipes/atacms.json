@@ -1,0 +1,33 @@
+{
+ "menu": "atacms",
+ "lists": [
+  {
+   "title": "Warhead",
+   "options": [
+    {
+     "icon": "rockets",
+     "name": "ATACMS cluster",
+     "text": "2x, bomblets over a wide area, for vehicles",
+     "price": "+0"
+    },
+    {
+     "icon": "cruise",
+     "name": "ATACMS unitary",
+     "text": "2x, one big blast, for buildings and groups",
+     "price": "+0"
+    },
+    {
+     "icon": "missiles",
+     "name": "ATACMS BAT",
+     "text": "2x, homing bomblets, 25 AP, small area, for tanks",
+     "price": "+0"
+    }
+   ]
+  }
+ ],
+ "units": {
+  "M270_MLRS": 0,
+  "DKWS_M270_ATACMS_HE_US": 1,
+  "DKWS_M270_ATACMS_BAT_US": 2
+ }
+}

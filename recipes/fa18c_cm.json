@@ -13,12 +13,19 @@
      "icon": "rockets",
      "name": "AGM-84E SLAM Cluster",
      "text": "4x, bomblets over a wide area, for vehicles"
+    },
+    {
+     "icon": "bomb",
+     "name": "AGM-84E SLAM Thermobaric",
+     "text": "4x, blast and fire, clears woods and towns",
+     "price": "+0"
     }
    ]
   }
  ],
  "units": {
   "DKWS_FA18C_SLAM": 0,
-  "DKWS_FA18C_SLAM_CL": 1
+  "DKWS_FA18C_SLAM_CL": 1,
+  "DKWS_FA18C_SLAM_TB": 2
  }
 }

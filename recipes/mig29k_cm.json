@@ -13,12 +13,19 @@
      "icon": "rockets",
      "name": "Kh-59 Cluster",
      "text": "4x, bomblets over a wide area, for vehicles"
+    },
+    {
+     "icon": "bomb",
+     "name": "Kh-59 Thermobaric",
+     "text": "4x, blast and fire, clears woods and towns",
+     "price": "+0"
     }
    ]
   }
  ],
  "units": {
   "DKWS_Mig29K_Kh35": 0,
-  "DKWS_Mig29K_Kh35_CL": 1
+  "DKWS_Mig29K_Kh35_CL": 1,
+  "DKWS_Mig29K_Kh35_TB": 2
  }
 }

@@ -4,7 +4,7 @@ import os,re,json,math,struct,zlib,hashlib,glob
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 TGV,OFF=bytes.fromhex('01000c0041385238473842385f4c494e'),64
-S=4; W0,H0,MX,MW,MY,PW=980,208,442,538,106,431; FONT=None
+S=4; W0,H0,MX,MW,MY,PW,PX=538,320,0,538,0,431,107; FONT=None; LOW=False
 def F(z): return ImageFont.truetype(FONT,int(z))
 # ---- icons: name -> drawing, 20 x 20 units ----
 def rocket(g,x,y,s,c): g.rounded_rectangle((x,y+8*s,x+20*s,y+12.5*s),radius=1.5*s,fill=c); g.rectangle((x+7*s,y+12*s,x+9*s,y+17*s),fill=c); g.rectangle((x+12*s,y+12*s,x+13.6*s,y+15.5*s),fill=c); g.rectangle((x+9*s,y+5*s,x+12.5*s,y+8*s),fill=c)
@@ -31,29 +31,30 @@ def over(*L):
     c=(0,0,0); a=0
     for r,g,b,k in L: n=k+a*(1-k); c=tuple((x*k+y*a*(1-k))/n for x,y in zip((r,g,b),c)); a=n
     return tuple(round(x) for x in c)+(round(a*255),)
-PANEL=(74,83,51,.588); BAR=over(PANEL,(130,150,86,.12)); ROW=over(PANEL,(0,0,0,.294)); LIST=over(PANEL,(0,0,0,.588)); LINE=(156,168,116,179); GREEN=(159,208,153,255); LIME=(127,255,117,255); ORANGE=(255,168,69,255); WHITE=(255,255,255,255); BLACK=(0,0,0,255); HOVER=(130,150,86,179)
+# the dark look of the mod: measured from its own menus. Order red, green, blue, alpha
+BAR=TITLE=(18,34,23,240); ROW=(7,15,9,228); LIST=(3,11,7,234); HOVER=(44,66,49,225); LINE=(74,102,80,179); GREEN=(159,208,153,255); LIME=(127,255,117,255); ORANGE=(255,168,69,255); WHITE=(255,255,255,255); BLACK=(0,0,0,255)
 def cv(w,h,c): i=Image.new('RGBA',(w*S,h*S),c); return i,ImageDraw.Draw(i)
 def framed(g,w,h): g.rectangle((0,0,w*S-1,h*S-1),outline=WHITE,width=round(1.5*S))
-def g_main(): i,g=cv(538,102,(74,83,51,0)); g.rectangle((0,0,538*S-1,24*S-1),fill=BAR,outline=LINE,width=S); g.text((269*S,12*S),'Customization options',font=F(18*S),fill=GREEN,anchor='mm'); return i
+def g_main(): i,g=cv(538,102,(18,34,23,0)); g.rectangle((0,0,538*S-1,24*S-1),fill=BAR,outline=LINE,width=S); g.text((269*S,12*S),'Customization options',font=F(18*S),fill=GREEN,anchor='mm'); return i
 def g_row(icon,name,val,price,look):
     i,g=cv(538,26,(ROW,WHITE,HOVER)[look]); c=BLACK if look==1 else WHITE
-    if look==0: g.rectangle((0,0,538*S,S-1),fill=over(ROW[:3]+(ROW[3]/255,),(156,168,116,.25)))
+    if look==0: g.rectangle((0,0,538*S,S-1),fill=over(ROW[:3]+(ROW[3]/255,),(74,102,80,.35)))
     icon(g,12*S,4*S,S*0.9,c); g.text((42*S,13*S),name.upper(),font=F(15*S),fill=BLACK if look==1 else GREEN,anchor='lm')
     g.text((482*S,13*S),val,font=F(16*S),fill=BLACK if look==1 else LIME,anchor='rm'); g.text((528*S,13*S),price,font=F(16*S),fill=(190,96,0,255) if look==1 else ORANGE,anchor='rm')
     if look==2: framed(g,538,26)
     return i
-def g_title(t): i,g=cv(431,28,over(BAR[:3]+(BAR[3]/255,),(74,83,51,.4))); g.text((215*S,14*S),t,font=F(18*S),fill=GREEN,anchor='mm'); g.rectangle((0,0,431*S-1,28*S-1),outline=LINE,width=S); return i
+def g_title(t): i,g=cv(431,28,TITLE); g.text((215*S,14*S),t,font=F(18*S),fill=GREEN,anchor='mm'); g.rectangle((0,0,431*S-1,28*S-1),outline=LINE,width=S); return i
 def g_opt(icon,o,look):
     sel=look==1; i,g=cv(431,45,(LIST,WHITE,HOVER)[look]); c=BLACK if sel else WHITE; icon(g,14*S,11*S,S*1.1,c); g.text((48*S,15*S),o[0],font=F(18*S),fill=BLACK if sel else LIME,anchor='lm'); g.text((48*S,33*S),o[1],font=F(14*S),fill=(60,70,50,255) if sel else GREEN,anchor='lm')
     g.text((418*S,22*S),o[2],font=F(20*S),fill=(190,96,0,255) if sel else ORANGE,anchor='rm')
     if look==2: framed(g,431,45)
-    else: g.rectangle((0,0,431*S-1,45*S-1),outline=(156,168,116,110),width=S//2)
+    else: g.rectangle((0,0,431*S-1,45*S-1),outline=(74,102,80,110),width=S//2)
     return i
 def pieces(pre,D):
     P=[(pre+'main',MW,102,MX,MY)]
     for l,n in enumerate(D): P+=[(pre+'row_%d_%d%s'%(l,i,k),MW,26,MX,MY+24+26*l) for k in('','_h','_p') for i in range(n)]
     for l,n in enumerate(D):
-        t=208-45*n; P+=[(pre+'pop_%d'%l,PW,28,0,t-28)]+[(pre+'opt_%d_%d%s'%(l,i,k),PW,45,0,t+45*i) for k in('','_on','_h') for i in range(n)]
+        t=24+26*len(D)+32; P+=[(pre+'pop_%d'%l,PW,28,PX,t-28)]+[(pre+'opt_%d_%d%s'%(l,i,k),PW,45,PX,t+45*i) for k in('','_on','_h') for i in range(n)]
     return P
 def pictures(pre,M): # M: [(title, [(icon, name, text, price)])]
     r={pre+'main':g_main()}; pot=lambda w,h:(1024,256 if h>60 else 128 if h>40 else 64)
@@ -106,13 +107,13 @@ def panel(name,slot,pre,D,first,text):
         i=first+1+4*k; ob(i,PI,[('TextureDrawer','aaaaaaaa1b000000',' imports ( "$/UserInterface/UITextureDrawer_ColorMultiply" )'),('Texture',ref(i+1,'TUIResourceTexture'),''),('ComponentFrame',ref(i+2,FR),''),('TextureFrame',ref(i+3,FR),''),('ClipTextureToComponent','01','')])
         ob(i+1,'TUIResourceTexture',[('UsefulnessMask','00400100',''),('FileName',struct.pack('<I',text+k).hex(),' strings ( "GameData:/Assets/2D/Interface/SDK/F16Editor/%s.png" )'%n)])
         ob(i+2,FR,[('MagnifiableWidthHeight',f(w,h),'')]+([('MagnifiableOffset',f(x,y),'')] if x or y else [])); ob(i+3,FR,[('MagnifiableWidthHeight',f(w,h),'')])
-    ob(end,FR,[('MagnifiableWidthHeight',f(W0,H0),''),('MagnifiableOffset',f(674+slot,-264),''),('AlignementToFather',f(.5,1),''),('AlignementToAnchor',f(.5,1),'')])
+    ob(end,FR,[('MagnifiableWidthHeight',f(W0,H0),''),('MagnifiableOffset',f(356+slot%32/16,513.5 if slot>31 else 455.5),''),('AlignementToFather',f(.5,0),''),('AlignementToAnchor',f(.5,0),'')])
     return '@card unit v2\n@replace "new:%s"\n@source "Data~WarGame~PC~131544~NDF_Win" "pc/ndf/patchable/ui/components.ndfbin"\n\n@op ndf_object "%s" seq 1 (\n    label "%s"\n    export "%s"\n    objects (\n%s    )\n)\n'%(name,name,name,name,''.join(L)),end
 # ---- the command ----
 def build(k,recipe,here): # k: the wrdkit module
-    global FONT
-    r=json.load(open(recipe)); FONT=next(p for p in(os.path.join(k.GAME,'bombard.ttf'),os.path.join(here,'bombard.ttf')) if os.path.exists(p)); U=r['units']; name=r['menu']; assert re.fullmatch(r'\w+',name)
-    lists=r['lists']; D=[len(l['options']) for l in lists]; assert 1<=len(D)<=3 and all(1<=n<=8 for n in D),'one to three lists, up to eight options each'
+    global FONT,LOW
+    r=json.load(open(recipe)); FONT=next(p for p in(os.path.join(k.GAME,'bombard.ttf'),os.path.join(here,'bombard.ttf')) if os.path.exists(p)); LOW=bool(r.get('transport')); U=r['units']; name=r['menu']; assert re.fullmatch(r'\w+',name)
+    lists=r['lists']; D=[len(l['options']) for l in lists]; assert 1<=len(D)<=3 and min(D)>0 and 56+26*len(D)+45*max(D)<=320,'one to three lists; one list: up to five options, more lists: up to four each'
     U={u:(list(v) if isinstance(v,list) else [v])+[0]*3 for u,v in U.items()}; U={u:v[:3] for u,v in U.items()}; assert [0,0,0] in U.values(),'one unit must have only first options'; assert len({tuple(v) for v in U.values()})==len(U),'two units with the same options'
     for u,v in U.items(): assert all(x<(D[i] if i<len(D) else 1) for i,x in enumerate(v)),(u,v)
     for u,e in r.get('edit',{}).items(): tweak(k,u,e)
@@ -130,14 +131,14 @@ def build(k,recipe,here): # k: the wrdkit module
     for u in U:
         if not os.path.exists('source/units/%s.unit.wsd'%u): print('  note: %s is not in the source, taken as a unit of the game itself (the toolkit check tells if it does not exist)'%u)
     UI=glob.glob('source/ndf/interface_*')[0]; h=lambda s:hashlib.sha256(s.encode()).hexdigest(); T='export:ShowRoomResourceWargame2#MainContainerResource#ForegroundComponents'; att=UI+'/%s.ndf.wsd'%h(T); A=k.read(att); have=re.findall(r'"export:SkinMenuPanel_(\d+)"',A); mem=os.path.join(here,'menus.json'); K=json.load(open(mem)) if os.path.exists(mem) else {}
-    looks=json.dumps(M); old=K.get(name); twin=next((q for q,v in K.items() if v['looks']==looks and q!=name),None); used=set(); C=[]
+    looks=json.dumps(M); old=K.get(name); old=old if old and (old['panel']>31)==LOW else None; twin=next((q for q,v in K.items() if v['looks']==looks and q!=name and (v['panel']>31)==LOW),None); used=set(); C=[]
     for f in glob.glob(k.CONST+'/*.wsd'):
         t=k.read(f)
         if 'TArmoryLoadoutDescriptor' in t: g=lambda q:int.from_bytes(bytes.fromhex(re.search(q+r' : 3 = "(\w+)"',t)[1]),'little'); C.append((re.search(r'Descriptor_Unit_(\w+)',t)[1],g('Menu'),f))
-    used={m for _,m,_ in C}; slot=K[twin]['panel'] if twin else old['panel'] if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else next((s for s in range(16) if str(s) not in have or (s>9 and not any(v['panel']==s for q,v in K.items() if q!=name))),None); assert slot is not None,'all 16 looks are in use: give two menus the same texts, or take one out'
-    num=old['menu'] if old and old['panel']==slot else next(m for m in range(slot if slot<8 else 192+slot,200 if slot<8 else 256,8) if m not in used)
+    used={m for _,m,_ in C}; slot=K[twin]['panel'] if twin else old['panel'] if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else next((s for s in (range(32,56) if LOW else range(32)) if str(s) not in have or (s>9 and not any(v['panel']==s for q,v in K.items() if q!=name))),None); assert slot is not None,'all looks are in use: give two menus the same texts, or take one out'
+    num=old['menu'] if old and old['panel']==slot else next(m for m in ([144+slot] if slot>15 else range(slot if slot<8 else 192+slot,160 if slot<8 else 256,8)) if m not in used)
     for u,m,f in C:
-        if u in U and m!=num and not (old and m==old['menu']): raise SystemExit('%s is already in menu %d'%(u,m))
+        if u in U and m!=num and not (old and m==old['menu']) and not (K.get(name) and m==K[name]['menu']): raise SystemExit('%s is already in menu %d'%(u,m))
     if not twin:
         pre='w%02d_'%slot; Q=pictures(pre,M); files=glob.glob(UI+'/*.wsd'); allt=[k.read(f) for f in files if 'SkinMenuPanel_%d"'%slot not in f]; ids=[int(x) for t in allt for x in re.findall(r'object (\d+) is ',t)]; txt=[int.from_bytes(bytes.fromhex(x),'little') for t in allt for x in re.findall(r'(?:type 28\n\s+bytes "|FileName : 28 = ")(\w{8})',t)]
         first,tx=max(ids)+1,max(txt)+1; nm='SkinMenuPanel_%d'%slot; t,end=panel(nm,slot,pre,D,first,tx); k.write(UI+'/%s.ndf.wsd'%h('new:'+nm),t)
