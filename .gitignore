@@ -4,3 +4,4 @@ menus.json
 ship_blast.txt
 __pycache__/
 *.pyc
+gamedata.pkl

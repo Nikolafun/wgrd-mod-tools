@@ -25,6 +25,12 @@ def engine(g,x,y,s,c):
     g.ellipse((x+4*s,y+4*s,x+16*s,y+16*s),outline=c,width=int(2.5*s))
     for k in range(8): t=k*math.pi/4; g.line((x+(10+6*math.cos(t))*s,y+(10+6*math.sin(t))*s,x+(10+9.5*math.cos(t))*s,y+(10+9.5*math.sin(t))*s),fill=c,width=int(3*s))
 def none(g,x,y,s,c): g.ellipse((x+2*s,y+3*s,x+17*s,y+18*s),outline=c,width=int(2*s)); g.line((x+4.5*s,y+15.5*s,x+14.5*s,y+5.5*s),fill=c,width=int(2*s))
+def shown(n): # an icon of the kit, or 'pic:name' for the game's own picture of a weapon
+    if not n.startswith('pic:'): return lambda g,box,c,s: ICONS[n](g,(box[0]+(box[2]-20*s)/2)*S,(box[1]+(box[3]-20*s)/2)*S,S*s,c)
+    import describe; m=describe.picture(n[4:]); assert m is not None,n
+    def draw(g,box,c,s):
+        z=min(box[2]/m.width,box[3]/m.height,.62); w,h=round(m.width*z*S),round(m.height*z*S); q=m.resize((w,h),Image.LANCZOS); g._image.paste(Image.new('RGBA',(w,h),c),(round((box[0]+box[2]/2)*S-w/2),round((box[1]+box[3]/2)*S-h/2)),q)
+    return draw
 ICONS=dict(rocket=rocket,rockets=rockets,jet=jet,mg=mg,missiles=missiles,cruise=cruise,bomb=bomb,pod=pod,tank=tank,eye=eye,engine=engine,none=none)
 # ---- the look: colours of the game's own style guide ----
 def over(*L):
@@ -39,13 +45,13 @@ def g_main(): i,g=cv(538,102,(18,34,23,0)); g.rectangle((0,0,538*S-1,24*S-1),fil
 def g_row(icon,name,val,price,look):
     i,g=cv(538,26,(ROW,WHITE,HOVER)[look]); c=BLACK if look==1 else WHITE
     if look==0: g.rectangle((0,0,538*S,S-1),fill=over(ROW[:3]+(ROW[3]/255,),(74,102,80,.35)))
-    icon(g,12*S,4*S,S*0.9,c); g.text((42*S,13*S),name.upper(),font=F(15*S),fill=BLACK if look==1 else GREEN,anchor='lm')
+    icon(g,(6,3,46,20),c,.9); g.text((60*S,13*S),name.upper(),font=F(15*S),fill=BLACK if look==1 else GREEN,anchor='lm')
     g.text((482*S,13*S),val,font=F(16*S),fill=BLACK if look==1 else LIME,anchor='rm'); g.text((528*S,13*S),price,font=F(16*S),fill=(190,96,0,255) if look==1 else ORANGE,anchor='rm')
     if look==2: framed(g,538,26)
     return i
 def g_title(t): i,g=cv(431,28,TITLE); g.text((215*S,14*S),t,font=F(18*S),fill=GREEN,anchor='mm'); g.rectangle((0,0,431*S-1,28*S-1),outline=LINE,width=S); return i
 def g_opt(icon,o,look):
-    sel=look==1; i,g=cv(431,45,(LIST,WHITE,HOVER)[look]); c=BLACK if sel else WHITE; icon(g,14*S,11*S,S*1.1,c); g.text((48*S,15*S),o[0],font=F(18*S),fill=BLACK if sel else LIME,anchor='lm'); g.text((48*S,33*S),o[1],font=F(14*S),fill=(60,70,50,255) if sel else GREEN,anchor='lm')
+    sel=look==1; i,g=cv(431,45,(LIST,WHITE,HOVER)[look]); c=BLACK if sel else WHITE; icon(g,(6,5,68,35),c,1.1); g.text((82*S,15*S),o[0],font=F(18*S),fill=BLACK if sel else LIME,anchor='lm'); g.text((82*S,33*S),o[1],font=F(14*S),fill=(60,70,50,255) if sel else GREEN,anchor='lm')
     g.text((418*S,22*S),o[2],font=F(20*S),fill=(190,96,0,255) if sel else ORANGE,anchor='rm')
     if look==2: framed(g,431,45)
     else: g.rectangle((0,0,431*S-1,45*S-1),outline=(74,102,80,110),width=S//2)
@@ -61,7 +67,7 @@ def pictures(pre,M): # M: [(title, [(icon, name, text, price)])]
     for l,(nm,O) in enumerate(M):
         r[pre+'pop_%d'%l]=g_title(nm)
         for i,o in enumerate(O):
-            ic=ICONS[o[0]] if isinstance(o[0],str) else o[0]
+            ic=shown(o[0])
             for e,k in(('',0),('_p',1),('_h',2)): r[pre+'row_%d_%d'%(l,i)+e]=g_row(ic,nm,o[1],o[3],k)
             for e,k in(('',0),('_on',1),('_h',2)): r[pre+'opt_%d_%d'%(l,i)+e]=g_opt(ic,o[1:],k)
     return {n:premul(r[n].resize(pot(w,h),Image.LANCZOS)) for n,w,h,x,y in pieces(pre,[len(O) for _,O in M])}
@@ -113,6 +119,8 @@ def panel(name,slot,pre,D,first,text):
 def build(k,recipe,here): # k: the wrdkit module
     global FONT,LOW
     r=json.load(open(recipe)); FONT=next(p for p in(os.path.join(k.GAME,'bombard.ttf'),os.path.join(here,'bombard.ttf')) if os.path.exists(p)); LOW=bool(r.get('transport')); U=r['units']; name=r['menu']; assert re.fullmatch(r'\w+',name)
+    r['auto']=r.get('auto',True)
+    if r['auto'] and os.path.exists(os.path.join(here,'gamedata.pkl')): import describe; describe.fill(k,r)
     lists=r['lists']; D=[len(l['options']) for l in lists]; assert 1<=len(D)<=3 and min(D)>0 and 56+26*len(D)+45*max(D)<=320,'one to three lists; one list: up to five options, more lists: up to four each'
     U={u:(list(v) if isinstance(v,list) else [v])+[0]*3 for u,v in U.items()}; U={u:v[:3] for u,v in U.items()}; assert [0,0,0] in U.values(),'one unit must have only first options'; assert len({tuple(v) for v in U.values()})==len(U),'two units with the same options'
     for u,v in U.items(): assert all(x<(D[i] if i<len(D) else 1) for i,x in enumerate(v)),(u,v)
@@ -131,7 +139,7 @@ def build(k,recipe,here): # k: the wrdkit module
     for u in U:
         if not os.path.exists('source/units/%s.unit.wsd'%u): print('  note: %s is not in the source, taken as a unit of the game itself (the toolkit check tells if it does not exist)'%u)
     UI=glob.glob('source/ndf/interface_*')[0]; h=lambda s:hashlib.sha256(s.encode()).hexdigest(); T='export:ShowRoomResourceWargame2#MainContainerResource#ForegroundComponents'; att=UI+'/%s.ndf.wsd'%h(T); A=k.read(att); have=re.findall(r'"export:SkinMenuPanel_(\d+)"',A); mem=os.path.join(here,'menus.json'); K=json.load(open(mem)) if os.path.exists(mem) else {}
-    looks=json.dumps(M); old=K.get(name); old=old if old and old['panel']<96 and (31<old['panel']<64)==LOW else None; twin=next((q for q,v in K.items() if v['looks']==looks and q!=name and (31<v['panel']<64)==LOW),None); used=set(); C=[]
+    looks=json.dumps(M); old=K.get(name); old=old if old and old['panel']<96 and (31<old['panel']<64)==LOW else None; twin=next((q for q,v in K.items() if v['looks']==looks and q!=name and (31<v['panel']<64)==LOW),None); twin=None if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else twin; used=set(); C=[]
     for f in glob.glob(k.CONST+'/*.wsd'):
         t=k.read(f)
         if 'TArmoryLoadoutDescriptor' in t: g=lambda q:int.from_bytes(bytes.fromhex(re.search(q+r' : 3 = "(\w+)"',t)[1]),'little'); C.append((re.search(r'Descriptor_Unit_(\w+)',t)[1],g('Menu'),f))
