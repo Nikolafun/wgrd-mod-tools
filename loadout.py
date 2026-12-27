@@ -118,7 +118,7 @@ def panel(name,slot,pre,D,first,text):
 # ---- the command ----
 def build(k,recipe,here): # k: the wrdkit module
     global FONT,LOW
-    r=json.load(open(recipe)); FONT=next(p for p in(os.path.join(k.GAME,'bombard.ttf'),os.path.join(here,'bombard.ttf')) if os.path.exists(p)); LOW=bool(r.get('transport')); U=r['units']; name=r['menu']; assert re.fullmatch(r'\w+',name)
+    r=json.load(open(recipe)); FONT=next(p for p in(os.path.join(k.GAME,'bombard.ttf'),os.path.join(here,'bombard.ttf')) if os.path.exists(p)); LOW=bool(r.get('transport')); U=r['units']; co=r.get('coalition',0); name=r['menu']; assert re.fullmatch(r'\w+',name)
     r['auto']=r.get('auto',True)
     if r['auto'] and os.path.exists(os.path.join(here,'gamedata.pkl')): import describe; describe.fill(k,r)
     lists=r['lists']; D=[len(l['options']) for l in lists]; assert 1<=len(D)<=3 and min(D)>0 and 56+26*len(D)+45*max(D)<=320,'one to three lists; one list: up to five options, more lists: up to four each'
@@ -143,10 +143,11 @@ def build(k,recipe,here): # k: the wrdkit module
     for f in glob.glob(k.CONST+'/*.wsd'):
         t=k.read(f)
         if 'TArmoryLoadoutDescriptor' in t: g=lambda q:int.from_bytes(bytes.fromhex(re.search(q+r' : 3 = "(\w+)"',t)[1]),'little'); C.append((re.search(r'Descriptor_Unit_(\w+)',t)[1],g('Menu'),f))
-    used={m for _,m,_ in C}; busy={m-160 if m>223 else m-144 if 160<=m<200 else m%8 if m<160 else m%8+8 for m in used}; slot=K[twin]['panel'] if twin else old['panel'] if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else next((s for s in (range(32,56) if LOW else [*range(32),*range(64,96)]) if s not in busy and not any(v['panel']==s for q,v in K.items() if q!=name)),None); assert slot is not None,'all looks are in use: give two menus the same texts, or take one out'
-    num=old['menu'] if old and old['panel']==slot else next(m for m in ([160+slot] if slot>63 else [144+slot] if slot>15 else range(slot if slot<8 else 192+slot,160 if slot<8 else 256,8)) if m not in used)
+    used={m&255 for _,m,_ in C}; busy={m-160 if m>223 else m-144 if 160<=m<200 else m%8 if m<160 else m%8+8 for m in used}; slot=K[twin]['panel'] if twin else old['panel'] if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else next((s for s in (range(32,56) if LOW else [*range(32),*range(64,96)]) if s not in busy and not any(v['panel']==s for q,v in K.items() if q!=name)),None); assert slot is not None,'all looks are in use: give two menus the same texts, or take one out'
+    num=old['menu']&255 if old and old['panel']==slot else next(m for m in ([160+slot] if slot>63 else [144+slot] if slot>15 else range(slot if slot<8 else 192+slot,160 if slot<8 else 256,8)) if m not in used)
+    num+=256*co # a menu of a coalition: 1 NORAD, 2 SOVKOR. Its units may be in a usual menu too
     for u,m,f in C:
-        if u in U and m!=num and not (old and m==old['menu']) and not (K.get(name) and m==K[name]['menu']): raise SystemExit('%s is already in menu %d'%(u,m))
+        if u in U and m>>8==co and m!=num and not (old and m==old['menu']) and not (K.get(name) and m==K[name]['menu']): raise SystemExit('%s is already in menu %d'%(u,m))
     if not twin:
         pre='w%02d_'%slot; Q=pictures(pre,M); files=glob.glob(UI+'/*.wsd'); allt=[k.read(f) for f in files if 'SkinMenuPanel_%d"'%slot not in f]; ids=[int(x) for t in allt for x in re.findall(r'object (\d+) is ',t)]; txt=[int.from_bytes(bytes.fromhex(x),'little') for t in allt for x in re.findall(r'(?:type 28\n\s+bytes "|FileName : 28 = ")(\w{8})',t)]
         first,tx=max(ids)+1,max(txt)+1; nm='SkinMenuPanel_%d'%slot; t,end=panel(nm,slot,pre,D,first,tx); k.write(UI+'/%s.ndf.wsd'%h('new:'+nm),t)
@@ -155,7 +156,7 @@ def build(k,recipe,here): # k: the wrdkit module
         b,n=images('assets/images.wsic',pre,Q); k.keep('assets/images.wsic'); open('assets/images.wsic','wb').write(b); print('  pictures',len(Q),'of',n); preview(pre,Q,M,os.path.join(here,name+'_preview.png')); print('  preview',name+'_preview.png')
     for u,m,f in C:
         if m==num and u not in U: print('  note: %s stays in this menu from before'%u)
-    for u,v in U.items(): k.constant('SkinMenu_'+u,'TArmoryLoadoutDescriptor',dict(zip(('Unit','Menu','First','Second','Third'),((262,k.E_+'Descriptor_Unit_'+u),(263,num),(264,v[0]),(265,v[1]),(266,v[2])))))
+    for u,v in U.items(): k.constant('SkinMenu_'+('C%d_'%co if co else '')+u,'TArmoryLoadoutDescriptor',dict(zip(('Unit','Menu','First','Second','Third'),((262,k.E_+'Descriptor_Unit_'+u),(263,num),(264,v[0]),(265,v[1]),(266,v[2])))))
     K[name]=dict(menu=num,panel=slot,looks=looks); json.dump(K,open(mem,'w'),indent=1); print('  menu %d, look %d, %d units'%(num,slot,len(U)))
 def tweak(k,u,e): # weapons, amount, price and name of a unit in the source
     s=k.read(k.unit(u))
