@@ -139,7 +139,7 @@ def build(k,recipe,here): # k: the wrdkit module
     for u in U:
         if not os.path.exists('source/units/%s.unit.wsd'%u): print('  note: %s is not in the source, taken as a unit of the game itself (the toolkit check tells if it does not exist)'%u)
     UI=glob.glob('source/ndf/interface_*')[0]; h=lambda s:hashlib.sha256(s.encode()).hexdigest(); T='export:ShowRoomResourceWargame2#MainContainerResource#ForegroundComponents'; att=UI+'/%s.ndf.wsd'%h(T); A=k.read(att); have=re.findall(r'"export:SkinMenuPanel_(\d+)"',A); mem=os.path.join(here,'menus.json'); K=json.load(open(mem)) if os.path.exists(mem) else {}
-    looks=json.dumps(M); old=K.get(name); old=old if old and old['panel']<96 and (31<old['panel']<64)==LOW else None; twin=next((q for q,v in K.items() if v['looks']==looks and q!=name and (31<v['panel']<64)==LOW),None); twin=None if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else twin; used=set(); C=[]
+    looks=json.dumps(M); old=K.get(name); old=old if old and old['panel']<96 and (31<old['panel']<64)==LOW else None; twin=next((q for q,v in K.items() if v['looks']==looks and q!=name and v['panel']<16 and (31<v['panel']<64)==LOW),None); twin=None if old and not any(v['panel']==old['panel'] for q,v in K.items() if q!=name) else twin; used=set(); C=[]
     for f in glob.glob(k.CONST+'/*.wsd'):
         t=k.read(f)
         if 'TArmoryLoadoutDescriptor' in t: g=lambda q:int.from_bytes(bytes.fromhex(re.search(q+r' : 3 = "(\w+)"',t)[1]),'little'); C.append((re.search(r'Descriptor_Unit_(\w+)',t)[1],g('Menu'),f))
