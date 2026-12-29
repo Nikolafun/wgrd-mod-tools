@@ -9,6 +9,7 @@ Eugen Systems or with the author of the toolkit.
 | `python wrdkit.py cruise recipes/cruise.json` | planes or launchers with missiles that fly a planned route: missile unit, ammunition, NDF settings, names |
 | `python wrdkit.py ballistic UNIT` | a launcher whose missiles fly a ballistic arc |
 | `python wrdkit.py loadout recipes/fa18c_cm.json` | a "Customization options" menu in the armory: pictures, window, entries of the units, prices |
+| `python menutexts.py go` | the texts and shapes of all menus, from which the add-on draws them (0.76 and later); run it after every change of a menu |
 | `python wrdkit.py effects` | own effects, written as short Python in `effects.py` |
 | `python wrdkit.py name UNIT "Text"`, `set UNIT Property VALUE` | new name, new value |
 | `python wrdkit.py find TEXT`, `state`, `log` | search the source, list what exists, shorten the game log |
